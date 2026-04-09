@@ -34,8 +34,15 @@ const LoginForm = () => {
 
         // save user separately
         localStorage.setItem("user", JSON.stringify(data.user));
+
+        if (data.user.hasAddressSet === false || data.requiresAddressUpdate) {
+          navigate("/address");
+        } else {
+          navigate("/");
+        }
+      } else {
+        alert("Login failed. Please try again.");
       }
-      navigate("/"); // ✅ fixed navigation
     } catch (err) {
       console.error(err);
       alert("Something went wrong. Please try again."); // ✅ user-friendly error

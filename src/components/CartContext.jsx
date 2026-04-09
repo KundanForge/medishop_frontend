@@ -131,6 +131,12 @@ export const CartProvider = ({ children }) => {
 
   // Add
   const addToCart = (product) => {
+    // Prevent adding out of stock items
+    if (product.stock <= 0) {
+      alert("❌ This product is out of stock!");
+      return;
+    }
+
     setCartItems((prev) => {
       const existing = prev.find((item) => item.id === product.id);
 

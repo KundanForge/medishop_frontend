@@ -26,6 +26,22 @@ const CheckoutPage = () => {
     }
   }, [navigate]);
 
+  // Function to decrease stock when order is placed
+  const decreaseStock = async (products) => {
+    try {
+      await fetch(`${API_URL}/api/admin/products/decrease-stock`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ products }), // products = [{id, quantity}, ...]
+      });
+    } catch (err) {
+      console.error("Error updating stock:", err);
+      // Don't show error to user as order is already placed
+    }
+  };
+
   // Function to save order to backend
   // const saveOrder = async (userId, products, amount) => {
   //   try {
@@ -74,6 +90,14 @@ const CheckoutPage = () => {
       console.log('Save order response:', responseData);
       console.log('Order ID from response:', responseData.orderId); // Add this line
       if (!res.ok) throw new Error("Failed to save order: " + (responseData.error || res.statusText));
+
+      // 🆕 Decrease stock after successful order
+      const productsForStockUpdate = products.map((p) => ({
+        id: p.id,
+        quantity: p.quantity,
+      }));
+      await decreaseStock(productsForStockUpdate);
+
       return responseData;
     } catch (err) {
       console.error("Error saving order:", err);
@@ -131,6 +155,16 @@ const CheckoutPage = () => {
 
 
   const loadRazorpay = (orderAmount, orderId) => {
+    if (!window.Razorpay) {
+      toast.error("Razorpay checkout not loaded. Refresh the page and try again.");
+      return;
+    }
+
+    if (!orderId) {
+      toast.error("Invalid order ID. Please try again later.");
+      return;
+    }
+
     const options = {
       key: "rzp_test_RNuaxoLNDY8oTc",
       amount: Math.round(orderAmount * 100),
@@ -160,7 +194,7 @@ const CheckoutPage = () => {
           const data = await res.json();
           console.log("Update response:", data);
 
-          if (!res.ok) throw new Error(data.error);
+          if (!res.ok) throw new Error(data.error || "Payment update failed");
 
           toast.success("Payment successful!");
 
@@ -368,7 +402,7 @@ const CheckoutPage = () => {
                     >
                       <div>
                         <p className="text-gray-800 font-medium">
-                          {item.title}
+                          {item.productName || item.title || "Product"}
                         </p>
                         <p className="text-sm text-gray-500">
                           {item.quantity ?? 0} × ₹{typeof item.productPrice === 'number' ? item.productPrice.toFixed(2) : (typeof item.productPrice === 'string' ? parseFloat(item.productPrice).toFixed(2) : '0.00')}

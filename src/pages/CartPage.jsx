@@ -97,12 +97,11 @@ const CartPage = () => {
                           {item.productName}
                         </h3>
 
-                        <p className="text-lg font-bold text-green-600 mt-1">
-                          {item.description
-                          }
+                        <p className="text-sm text-gray-600 mt-1 mb-2">
+                          {item.description}
                         </p>
-                        <p className="text-lg font-bold text-green-600 mt-1">
-                          {item.productPrice}
+                        <p className="text-lg font-bold text-green-600">
+                          ₹{item.productPrice}
                         </p>
                       </div>
 

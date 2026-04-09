@@ -1,12 +1,13 @@
 
 
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../components/CartContext";
 
 export default function Navbar() {
   const { cartCount } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // ✅ Safe user fetch
   const userData = JSON.parse(localStorage.getItem("user") || "null");
@@ -46,21 +47,22 @@ export default function Navbar() {
               Products
             </Link>
 
-
             {/* Cart Icon */}
-            <div className="relative">
-              <Link to="/cart">
-                <button className="relative p-2 rounded-full hover:bg-green-100 transition duration-200">
-                  <span className="text-lg">🛒</span>
+            {location.pathname !== "/cart" && (
+              <div className="relative">
+                <Link to="/cart">
+                  <button className="relative p-2 rounded-full hover:bg-green-100 transition duration-200">
+                    <span className="text-lg">🛒</span>
 
-                  {cartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-semibold rounded-full w-5 h-5 flex items-center justify-center shadow">
-                      {cartCount}
-                    </span>
-                  )}
-                </button>
-              </Link>
-            </div>
+                    {cartCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-semibold rounded-full w-5 h-5 flex items-center justify-center shadow">
+                        {cartCount}
+                      </span>
+                    )}
+                  </button>
+                </Link>
+              </div>
+            )}
 
             {/* ✅ Auth आधारित UI */}
             {userData ? (

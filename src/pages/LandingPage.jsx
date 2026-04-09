@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { useCart } from "../components/CartContext";
 
@@ -198,9 +199,12 @@ const LandingPage = () => {
             <p className="text-xl md:text-2xl mb-8 max-w-2xl mx-auto">
               Quality healthcare products and medicines for your wellness
             </p>
-            <button className="bg-white text-blue-700 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors duration-300 transform hover:scale-105 shadow-lg">
+            <Link
+              to="/products"
+              className="bg-white text-blue-700 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors duration-300 transform hover:scale-105 shadow-lg"
+            >
               Shop Now
-            </button>
+            </Link>
           </div>
         </section>
 
@@ -234,25 +238,38 @@ const LandingPage = () => {
                   <p className="text-xl font-bold text-blue-600 mb-4">
                     ₹{product.productPrice}
                   </p>
-                  <button
-                    onClick={() => addToCart(product)}
-                    className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-300 flex items-center justify-center"
-                  >
-                    <svg
-                      className="w-5 h-5 mr-2"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => addToCart(product)}
+                      disabled={product.stock <= 0}
+                      className={`w-full py-2 px-4 rounded-lg font-semibold flex items-center justify-center transition-colors duration-300 ${product.stock > 0
+                        ? "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                        : "bg-gray-400 text-white cursor-not-allowed opacity-60"
+                        }`}
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                      />
-                    </svg>
-                    Add to Cart
-                  </button>
+                      <svg
+                        className="w-5 h-5 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        />
+                      </svg>
+                      {product.stock > 0 ? "Add to Cart" : "Out of Stock"}
+                    </button>
+
+                    <Link
+                      to={`/product/${product.id}`}
+                      className="block text-center w-full py-2 px-4 rounded-lg font-semibold bg-white text-blue-600 border border-blue-200 hover:bg-blue-50 transition-colors duration-300"
+                    >
+                      View Details
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}
